@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>WebSocket Chat</title>
+</head>
+<body>
+  <h1>Chatting</h1>
+  <div id="chat">
+    <div id="messages">
+    <input type="text" id="message-input" placeholder="Type a message..." />
+    <button id="send">Send</button>
+    <ul id="message-list"></ul>
+    </div>
+  </div>
+  <script>
+    // dom
+    const messageInput = document.getElementById('message-input');
+    const sendButton = document.getElementById('send');
+    const messageList = document.getElementById('message-list');
+    
+  
+    const {port} = window.location;
+    const connection = new WebSocket(`ws://localhost:${port}`)
+    connection.onopen = () => {
+      sendButton.addEventListener('click', (ev) => {
+        const message = messageInput.value;
+        connection.send(JSON.stringify({ message }));
+      });
+      connection.onmessage = (message) => {
+        const {data} = message;
+        const parsedData = JSON.parse(data);
+        console.log(data);
+        const messageItem = document.createElement('li');
+        messageItem.textContent = parsedData.message;
+        messageList.appendChild(messageItem);
+      }
+    }
+  </script>
+</body>
+</html>
